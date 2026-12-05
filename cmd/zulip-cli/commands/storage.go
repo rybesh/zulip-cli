@@ -18,7 +18,8 @@ var getStorageCmd = &cobra.Command{
 	Long: `Read the key-value state the server keeps for this bot.
 
 With no keys this returns everything stored. The storage belongs to the bot
-whose credentials are in the environment, so a human account has none.`,
+whose credentials are in the environment, so a human account has none, and
+from Zulip 12.0 the server refuses the request from anything but a bot.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		resp, err := zulipClient.GetStorage(args)
 		if err != nil {
@@ -34,7 +35,8 @@ var updateStorageCmd = &cobra.Command{
 	Short: "Write this bot's stored state",
 	Long: `Write key-value state the server keeps for this bot.
 
-Keys not named are left as they are.
+Keys not named are left as they are. From Zulip 12.0 the server accepts this
+only from a bot account.
 
   zulip-cli update-storage last-seen=1717171717 greeting="hello there"`,
 	Args: cobra.MinimumNArgs(1),

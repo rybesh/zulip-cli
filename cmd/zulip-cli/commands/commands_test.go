@@ -1153,6 +1153,23 @@ func TestResponsesDecodeTheShapesTheServerSends(t *testing.T) {
 			want: []string{`"create_time": 1788484521`, `"name": "notes.txt"`},
 		},
 		{
+			// Zulip 12.0 (feature level 472) replaced messages with message_ids.
+			name: "an attachment lists the messages that link to it by ID",
+			args: []string{"list-attachments"},
+			body: `{"result":"success","attachments":[
+				{"id":11,"name":"notes.txt","size":30,"create_time":1788484521,"message_ids":[101,102]}],
+				"upload_space_used":30}`,
+			want: []string{`"message_ids": [`, `101`, `102`},
+		},
+		{
+			// Zulip 12.0 (feature level 497) added a top-level server_timestamp.
+			name: "presence carries the time the server read it",
+			args: []string{"get-user-presence", "12"},
+			body: `{"result":"success","server_timestamp":1788484410.5,"presence":{
+				"active_timestamp":1788484408,"idle_timestamp":1788484409}}`,
+			want: []string{`"server_timestamp": 1788484410.5`},
+		},
+		{
 			// The timestamps share the object with the per-client entries.
 			name: "presence mixes timestamps with client entries",
 			args: []string{"get-user-presence", "12"},

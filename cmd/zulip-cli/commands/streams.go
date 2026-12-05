@@ -268,7 +268,11 @@ var unsubscribeCmd = &cobra.Command{
 	Long: `Unsubscribe from one or more channels.
 
 With no --principals this unsubscribes you. Naming other people unsubscribes
-them instead, which needs permission to remove subscribers from the channel.`,
+them instead, which needs permission to remove subscribers from the channel.
+
+From Zulip 13.0, the server sends the people you remove a direct message
+saying so, unless you pass --notify-removed=false. Older servers never send
+one.`,
 	Args: cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		req := client.UnsubscribeRequest{
@@ -280,6 +284,7 @@ them instead, which needs permission to remove subscribers from the channel.`,
 			return err
 		}
 		req.Principals = principals
+		req.SendMessagesToRemovedSubscribers = boolFlag(cmd, "notify-removed")
 
 		resp, err := zulipClient.Unsubscribe(req)
 		if err != nil {
@@ -665,6 +670,8 @@ func init() {
 		"Fail the whole request if any of --principals may not be subscribed")
 	addPrincipalsFlag(subscribeCmd, "subscribe")
 	addPrincipalsFlag(unsubscribeCmd, "unsubscribe")
+	unsubscribeCmd.Flags().Bool("notify-removed", true,
+		"Send the people in --principals a direct message saying they were removed (Zulip 13.0+; the server's default)")
 
 	for _, setting := range subscriptionSettingFlags {
 		if setting.property == "color" {

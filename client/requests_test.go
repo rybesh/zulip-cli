@@ -185,6 +185,30 @@ func TestRequestParameters(t *testing.T) {
 			want: url.Values{"stream_id": {"2"}, "propagate_mode": {"change_all"}},
 		},
 		{
+			name: "unsubscribe: turning off removal notices is sent as false",
+			do: func(c *Client) error {
+				_, err := c.Unsubscribe(UnsubscribeRequest{
+					Subscriptions:                    []string{"engineering"},
+					Principals:                       []interface{}{7},
+					SendMessagesToRemovedSubscribers: &no,
+				})
+				return err
+			},
+			want: url.Values{
+				"subscriptions":                        {`["engineering"]`},
+				"principals":                           {`[7]`},
+				"send_messages_to_removed_subscribers": {"false"},
+			},
+		},
+		{
+			name: "unsubscribe: removal notices are left to the server by default",
+			do: func(c *Client) error {
+				_, err := c.Unsubscribe(UnsubscribeRequest{Subscriptions: []string{"engineering"}})
+				return err
+			},
+			want: url.Values{"subscriptions": {`["engineering"]`}},
+		},
+		{
 			name: "subscribe: false is sent as false",
 			do: func(c *Client) error {
 				req := SubscribeRequest{

@@ -388,12 +388,18 @@ type Attachment struct {
 	Size   int64  `json:"size"`
 	// CreateTime is a UNIX timestamp, which is what the server sends. It is
 	// not a time.Time: the server sends a number, not the RFC 3339 string
-	// time.Time knows how to read.
+	// time.Time knows how to read. It is in seconds from Zulip 12.0 (feature
+	// level 443) and in milliseconds before that.
 	CreateTime int64 `json:"create_time"`
-	Messages   []struct {
+	// MessageIDs lists the messages that link to the file. Zulip 12.0
+	// (feature level 472) sends it in place of Messages.
+	MessageIDs []int `json:"message_ids,omitempty"`
+	// Messages is what servers before feature level 472 send instead of
+	// MessageIDs. Only one of the two is filled in.
+	Messages []struct {
 		ID       int   `json:"id"`
 		DateSent int64 `json:"date_sent"`
-	} `json:"messages"`
+	} `json:"messages,omitempty"`
 }
 
 // Topic represents a stream topic

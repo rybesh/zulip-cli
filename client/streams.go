@@ -536,6 +536,12 @@ func (c *Client) Subscribe(req SubscribeRequest) (*SubscribeResponse, error) {
 type UnsubscribeRequest struct {
 	Subscriptions []string      `json:"subscriptions"`        // Stream names
 	Principals    []interface{} `json:"principals,omitempty"` // User emails or IDs
+	// SendMessagesToRemovedSubscribers says whether Notification Bot tells
+	// the other people this request removes that they were unsubscribed and
+	// by whom. Nil leaves it to the server. From Zulip 13.0 (feature level
+	// 515) the server's default is to send them; older servers never do and
+	// ignore the parameter.
+	SendMessagesToRemovedSubscribers *bool `json:"send_messages_to_removed_subscribers,omitempty"`
 }
 
 // UnsubscribeResponse represents unsubscription response
@@ -543,6 +549,10 @@ type UnsubscribeResponse struct {
 	types.Response
 	Removed    []string `json:"removed"`
 	NotRemoved []string `json:"not_removed"`
+	// MessagesSentToRemovedSubscribers says whether those notifications
+	// went out. The server includes it only when the request asked for them,
+	// so nil means it did not say.
+	MessagesSentToRemovedSubscribers *bool `json:"messages_sent_to_removed_subscribers,omitempty"`
 }
 
 // Unsubscribe unsubscribes users from streams
@@ -552,6 +562,9 @@ func (c *Client) Unsubscribe(req UnsubscribeRequest) (*UnsubscribeResponse, erro
 	}
 	if len(req.Principals) > 0 {
 		params["principals"] = req.Principals
+	}
+	if req.SendMessagesToRemovedSubscribers != nil {
+		params["send_messages_to_removed_subscribers"] = *req.SendMessagesToRemovedSubscribers
 	}
 
 	body, err := c.Delete("users/me/subscriptions", params)

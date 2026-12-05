@@ -206,7 +206,11 @@ func (c *Client) ReactivateUser(userID int) (*types.Response, error) {
 // GetUserPresenceResponse represents user presence response
 type GetUserPresenceResponse struct {
 	types.Response
-	Presence types.UserPresence `json:"presence"`
+	// ServerTimestamp is when the server read the presence data, as a UNIX
+	// time in seconds with a fractional part. Zulip 12.0 (feature level 497)
+	// added it; older servers leave it zero.
+	ServerTimestamp float64            `json:"server_timestamp,omitempty"`
+	Presence        types.UserPresence `json:"presence"`
 }
 
 // GetUserPresence retrieves a user's presence
